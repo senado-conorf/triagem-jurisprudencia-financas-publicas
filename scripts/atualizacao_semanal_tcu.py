@@ -35,7 +35,14 @@ def main() -> None:
 
     total_geral = encontrados_geral = 0
     for ano in anos:
-        t, e = processa_ano(ano, forcar=True)
+        try:
+            t, e = processa_ano(ano, forcar=True)
+        except Exception as exc:
+            # Ex.: em janeiro, o CSV do ano novo ainda não foi publicado pelo TCU
+            # (404) — não é motivo para deixar de atualizar planilha/portal com
+            # os anos que já deram certo; a próxima execução tenta de novo.
+            print(f"  aviso: falha ao processar {ano} ({exc}); pulando este ano.")
+            continue
         total_geral += t
         encontrados_geral += e
 
